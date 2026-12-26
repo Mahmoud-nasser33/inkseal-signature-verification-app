@@ -1,0 +1,51 @@
+{
+  "model_file": "signature_encoder.tflite",
+  "model_input": {
+    "shape": [
+      1,
+      160,
+      320,
+      1
+    ],
+    "dtype": "float32",
+    "values": "0..255: the output of preprocessing (bright ink on black)"
+  },
+  "model_output": {
+    "shape": [
+      1,
+      128
+    ],
+    "note": "embedding of length 1"
+  },
+  "enrollment_images": 3,
+  "verification": {
+    "distance": "mean Euclidean distance from the new embedding to the 3 enrolled embeddings",
+    "threshold": 0.8803556561470032,
+    "match_if": "distance <= threshold",
+    "similarity_percent": "100 / (1 + exp((distance - threshold) / scale))",
+    "scale": 0.09455686084119701
+  },
+  "enrollment_check": {
+    "score_percent": "100 / (1 + exp((mean distance to the other two - pair_threshold) / pair_scale))",
+    "pair_threshold": 1.1161222457885742,
+    "pair_scale": 0.20165366948593388,
+    "rule": "mark the image with the lowest score; ask for a retake only if that score is below 50, then check again"
+  },
+  "preprocessing": {
+    "output_size": [
+      160,
+      320
+    ],
+    "work_side": 1024,
+    "min_strength": 0.12,
+    "low_frac": 0.25,
+    "high_frac": 0.55,
+    "min_area": 12,
+    "min_strong": 5,
+    "max_ref": 0.45,
+    "edge_frac": 0.06,
+    "min_side": 60,
+    "margin": 0.06,
+    "min_ink": 0.006
+  }
+}
