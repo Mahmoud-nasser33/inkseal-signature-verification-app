@@ -43,6 +43,80 @@ Screenshots are captured manually on a device and live in `docs/screenshots/`. D
 
 The training notebook uses public CEDAR, BHSig260, and ASVAR datasets (English, Bengali, Hindi, Arabic), including skilled forgeries. Decision thresholds were calibrated on validation writers.
 
+## Code by language
+
+Every snippet below uses an explicit language tag for syntax highlighting on GitHub — Python and Dart for the model, JSON and YAML for configuration, Kotlin for Android, plus Bash and PowerShell for commands.
+
+**Python** — the encoder in `model/signature_verification_model.ipynb` (MobileNetV3-Large → L2-normalized 128-d embedding):
+
+```python
+def build_encoder():
+    """Signature image (160 x 320 x 1, values 0..255) -> embedding (128 numbers, length 1)."""
+    backbone = keras.applications.MobileNetV3Large(
+        input_shape=(IMG_H, IMG_W, 3), include_top=False, weights="imagenet", include_preprocessing=True)
+    image = keras.Input((IMG_H, IMG_W, 1), name="signature")
+    x = layers.Concatenate(name="gray_to_rgb")([image, image, image])
+    x = backbone(x, training=False)
+    x = layers.Concatenate(name="pool")([layers.GlobalAveragePooling2D()(x), layers.GlobalMaxPooling2D()(x)])
+    x = layers.Dropout(0.2)(x)
+    x = layers.Dense(EMB_DIM, name="projection")(x)
+    embedding = layers.UnitNormalization(name="embedding")(x)
+    return keras.Model(image, embedding, name="signature_encoder"), backbone
+```
+
+**Dart** — the matching decision math in `app/lib/model.dart`:
+
+```dart
+double distance(Embedding a, Embedding b) {
+  var sum = 0.0;
+  for (var i = 0; i < a.length; i++) {
+    sum += (a[i] - b[i]) * (a[i] - b[i]);
+  }
+  return math.sqrt(sum);
+}
+
+double toPercent(double distance, double threshold, double scale) =>
+    100 / (1 + math.exp((distance - threshold) / scale));
+```
+
+**JSON** — exported thresholds in `app/assets/model/config.json` (excerpt):
+
+```json
+{
+  "model_input": { "shape": [1, 160, 320, 1], "dtype": "float32" },
+  "model_output": { "shape": [1, 128] },
+  "verification": {
+    "threshold": 0.8803556561470032,
+    "scale": 0.09455686084119701
+  }
+}
+```
+
+**YAML** — native dependencies in `app/pubspec.yaml` (excerpt):
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  tflite_flutter: ^0.12.1
+  opencv_dart: ^2.3.3
+  image_picker: ^1.2.4
+  image_cropper: ^14.0.0
+  path_provider: ^2.1.6
+```
+
+**Kotlin** — Android entry point in `app/android/app/src/main/kotlin/com/signatureverify/signature_app/MainActivity.kt`:
+
+```kotlin
+package com.signatureverify.signature_app
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()
+```
+
+**Bash** and **PowerShell** command blocks appear in the setup and build sections below.
+
 ## Requirements
 
 - Flutter **3.50.1** / Dart **3.14.0** (SDK constraint `^3.14.0`)
