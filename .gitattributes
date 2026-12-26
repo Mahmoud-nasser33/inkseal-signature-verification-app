@@ -1,0 +1,8 @@
+*.dart linguist-language=Dart
+*.py linguist-language=Python
+*.ipynb linguist-language=Python
+*.kt linguist-language=Kotlin
+*.ps1 linguist-language=PowerShell
+*.yaml linguist-language=YAML
+*.json linguist-language=JSON
+*.xml linguist-language=XML
