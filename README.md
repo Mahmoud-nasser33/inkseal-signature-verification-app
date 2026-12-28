@@ -12,17 +12,6 @@ The model and every preprocessing step are a faithful port of the Python trainin
 - **Local profiles:** names, timestamps, and the 3×128 embedding values are stored in a single `people.json` file in the app's documents directory. Raw signature images are never stored.
 - **Light & dark themes**, custom Playfair Display wordmark, animated score rings, and a step-by-step flow.
 
-## Screenshots
-
-Screenshots are captured manually on a device and live in `docs/screenshots/`. Drop the PNGs there and uncomment the image lines below to display them:
-
-| Screen | File |
-| --- | --- |
-| Home / empty state | `docs/screenshots/home.png` |
-| New profile (enrollment) | `docs/screenshots/enroll.png` |
-| Enrollment comparison | `docs/screenshots/comparison.png` |
-| Verification verdict | `docs/screenshots/verify.png` |
-
 <!--
 <p align="center">
   <img src="docs/screenshots/home.png" width="240" alt="Home">
